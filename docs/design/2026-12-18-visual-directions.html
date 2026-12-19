@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Complex MD — three visual directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Sora:wght@600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --board-bg: #eeeeea;
+    --board-card: #fbfbf9;
+    --board-ink: #171a1d;
+    --board-soft: #4f565e;
+    --board-muted: #737b84;
+    --board-line: #d9d9d3;
+    --board-line-dark: #bdbdb6;
+    --board-board: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--board-bg); }
+  body {
+    margin: 0;
+    background: var(--board-bg);
+    color: var(--board-ink);
+    font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .board { width: min(1510px, 100%); margin: 0 auto; padding: 34px 34px 38px; }
+
+  .topline { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; border-bottom: 1px solid var(--board-line-dark); padding-bottom: 16px; margin-bottom: 24px; }
+  .kicker { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 10px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--board-muted); }
+  .stamp { flex: none; border: 1px solid var(--board-line-dark); border-radius: 999px; padding: 5px 10px; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 9px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--board-soft); white-space: nowrap; }
+
+  .board-head { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr); gap: 46px; align-items: end; margin-bottom: 26px; }
+  h1 { margin: 10px 0 0; font-family: "Sora", sans-serif; font-weight: 600; font-size: clamp(36px, 4.2vw, 56px); line-height: 1.01; letter-spacing: -0.04em; max-width: 860px; }
+  .lede { margin: 0; color: var(--board-soft); font-size: 14px; line-height: 1.55; max-width: 560px; }
+  .lede strong { color: var(--board-ink); font-weight: 600; }
+
+  .directions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: start; }
+  .dir { min-width: 0; background: var(--board-card); border: 1px solid var(--board-line); padding: 17px 17px 16px; border-radius: 5px; }
+  .dir-head { display: flex; gap: 10px; align-items: flex-start; min-height: 74px; }
+  .letter { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--board-ink); color: #fff; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 10px; font-weight: 600; margin-top: 1px; }
+  .dir h2 { margin: 0; font-family: "Sora", sans-serif; font-size: 23px; line-height: 1.05; letter-spacing: -0.03em; }
+  .dir .sub { margin: 4px 0 0; color: var(--board-soft); font-size: 12px; line-height: 1.4; max-width: 34ch; }
+
+  /* Mock shell */
+  .mock {
+    --m-bg: #ffffff;
+    --m-surface: #ffffff;
+    --m-surface2: #f0f3f8;
+    --m-ink: #111111;
+    --m-soft: #555b63;
+    --m-muted: #7b828b;
+    --m-line: #dcdcdc;
+    --m-accent: #555555;
+    --m-a: #666666;
+    --m-b: #999999;
+    --m-gold: #bd9b5e;
+    --m-heat: #555555;
+    --m-ok: #187a60;
+    --m-ok-soft: #e8f6f1;
+    --m-ok-line: #b7dfd1;
+    --m-radius: 9px;
+    --m-display: "Inter", sans-serif;
+    --m-sans: "Inter", sans-serif;
+    --m-mono: "IBM Plex Mono", monospace;
+    position: relative;
+    margin: 8px 0 15px;
+    padding: 15px 15px 13px;
+    background: var(--m-bg);
+    color: var(--m-ink);
+    border: 1px solid var(--m-line);
+    border-radius: 11px;
+    overflow: hidden;
+    font-family: var(--m-sans);
+    font-size: 11px;
+    line-height: 1.35;
+  }
+  .mock h3, .mock h4 { margin: 0; font-family: var(--m-display); font-weight: 600; }
+
+  .m-top { display: flex; align-items: center; gap: 8px; }
+  .m-mark { position: relative; width: 22px; height: 13px; flex: none; }
+  .m-mark::before, .m-mark::after { content: ""; position: absolute; top: 1px; width: 11px; height: 11px; border-radius: 50%; }
+  .m-mark::before { left: 0; background: var(--m-a); }
+  .m-mark::after { right: 0; background: var(--m-b); }
+  .m-mark i { position: absolute; left: 9px; top: 5px; width: 4px; height: 2px; background: var(--m-ink); opacity: 0.6; }
+  .m-brand { font-family: var(--m-display); font-weight: 600; font-size: 14px; letter-spacing: -0.02em; }
+  .m-conn { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-family: var(--m-mono); font-size: 7.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--m-muted); }
+  .m-conn::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--m-ok); }
+
+  .m-nav { display: flex; gap: 13px; margin-top: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--m-line); font-size: 9px; color: var(--m-muted); }
+  .m-nav b { position: relative; color: var(--m-ink); font-weight: 600; }
+  .m-nav b::after { content: ""; position: absolute; left: 0; right: 0; bottom: -9px; height: 2px; background: var(--m-accent); }
+
+  .m-run { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-top: 13px; }
+  .m-kicker { display: block; margin-bottom: 4px; font-family: var(--m-mono); font-size: 7px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--m-muted); }
+  .m-run h3 { font-size: 18px; line-height: 1.08; letter-spacing: -0.025em; }
+  .m-meta { display: block; margin-top: 4px; color: var(--m-soft); font-size: 8.5px; }
+  .m-status { flex: none; padding: 3px 7px; border: 1px solid var(--m-ok-line); border-radius: 99px; background: var(--m-ok-soft); color: var(--m-ok); font-family: var(--m-mono); font-size: 7px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
+
+  .m-stages { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; margin-top: 14px; }
+  .m-stage { position: relative; padding-top: 7px; border-top: 2px solid var(--m-line); color: var(--m-muted); font-size: 7.5px; line-height: 1.2; }
+  .m-stage em { display: block; margin-bottom: 2px; font-style: normal; font-family: var(--m-mono); font-size: 6.5px; color: var(--m-muted); }
+  .m-stage.done { border-top-color: var(--m-accent); color: var(--m-ink); }
+  .m-stage.done em { color: var(--m-accent); }
+
+  .m-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 13px; }
+  .m-card { min-width: 0; padding: 8px 9px 7px; background: var(--m-surface); border: 1px solid var(--m-line); border-radius: var(--m-radius); }
+  .m-label { display: block; font-family: var(--m-mono); font-size: 6.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--m-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m-value { display: block; margin-top: 4px; font-family: var(--m-display); font-size: 21px; font-weight: 600; line-height: 1.04; letter-spacing: -0.025em; white-space: nowrap; }
+  .m-small { display: block; margin-top: 2px; color: var(--m-soft); font-size: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .m-pairrow { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin-top: 11px; padding: 7px 9px; background: var(--m-surface); border: 1px solid var(--m-line); border-radius: var(--m-radius); color: var(--m-soft); font-family: var(--m-mono); font-size: 7.5px; }
+  .m-pairtag { padding: 2px 6px; border: 1px solid var(--m-line); border-left: 3px solid var(--m-a); border-right: 3px solid var(--m-b); border-radius: 99px; background: var(--m-bg); color: var(--m-ink); font-weight: 600; font-size: 7.5px; }
+  .m-pairrow strong { color: var(--m-ink); font-weight: 500; }
+
+  .m-viz { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 7px; margin-top: 8px; }
+  .m-chart, .m-map { min-width: 0; padding: 7px 8px 6px; background: var(--m-surface); border: 1px solid var(--m-line); border-radius: var(--m-radius); }
+  .m-viz-label { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 3px; color: var(--m-muted); font-family: var(--m-mono); font-size: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .m-chart svg, .m-map svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .m-chart polyline { fill: none; stroke: var(--m-accent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .m-chart line.grid { stroke: var(--m-line); stroke-width: 0.7; }
+  .m-map rect.empty { fill: var(--m-surface2); }
+  .m-map rect.heat { fill: var(--m-heat); }
+
+  /* A — Bilayer */
+  .m-bilayer {
+    --m-bg: #09141e;
+    --m-surface: #10202d;
+    --m-surface2: #0d1924;
+    --m-ink: #e9f2ef;
+    --m-soft: #a9bbbd;
+    --m-muted: #7e9398;
+    --m-line: #223746;
+    --m-accent: #a7e06a;
+    --m-a: #57c7e3;
+    --m-b: #ff8c69;
+    --m-gold: #e2b36a;
+    --m-heat: #a7e06a;
+    --m-ok: #a7e06a;
+    --m-ok-soft: #162c1e;
+    --m-ok-line: #345e39;
+    --m-radius: 6px;
+    --m-display: "Space Grotesk", sans-serif;
+    --m-sans: "Inter", sans-serif;
+    --m-mono: "JetBrains Mono", monospace;
+    border-color: #1c2d3a;
+    border-radius: 13px;
+    box-shadow: 0 18px 34px rgba(1, 9, 15, 0.18);
+    background-image: radial-gradient(circle at 18% 0%, rgba(87, 199, 227, 0.08), transparent 44%);
+  }
+  .m-bilayer::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--m-a) 0 28%, var(--m-gold) 28% 56%, var(--m-b) 56% 84%, transparent 84%);
+    opacity: 0.95;
+  }
+  .m-bilayer .m-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border: 1px solid var(--m-line); border-radius: var(--m-radius); overflow: hidden; background: var(--m-surface); }
+  .m-bilayer .m-card { border: 0; border-right: 1px solid var(--m-line); border-radius: 0; background: transparent; padding: 8px 7px 7px; }
+  .m-bilayer .m-card:last-child { border-right: 0; }
+  .m-bilayer .m-value { font-size: 18px; }
+  .m-bilayer .m-small { font-size: 7px; }
+  .m-bilayer .m-pairtag { background: #0b1621; color: var(--m-ink); }
+  .m-bilayer .m-map rect.empty { fill: #0c1822; }
+  .m-bilayer .m-viz-label { color: #8ca2a6; }
+
+  /* B — Interface */
+  .m-interface {
+    --m-bg: #f5f7fc;
+    --m-surface: #ffffff;
+    --m-surface2: #eef2fa;
+    --m-ink: #101a2b;
+    --m-soft: #4e5b70;
+    --m-muted: #7b879b;
+    --m-line: #dfe6f1;
+    --m-accent: #5b4bff;
+    --m-a: #5b4bff;
+    --m-b: #ff6b45;
+    --m-gold: #c8a76c;
+    --m-heat: #5b4bff;
+    --m-ok: #0e9f8a;
+    --m-ok-soft: #e6f7f3;
+    --m-ok-line: #b8e4db;
+    --m-radius: 14px;
+    --m-display: "Sora", sans-serif;
+    --m-sans: "IBM Plex Sans", sans-serif;
+    --m-mono: "IBM Plex Mono", monospace;
+    border-color: #dbe3ef;
+    border-radius: 17px;
+    box-shadow: 0 16px 36px rgba(25, 42, 82, 0.08);
+  }
+  .m-interface .m-stages { gap: 0; border-top: 1px solid var(--m-line); padding-top: 0; margin-top: 14px; }
+  .m-interface .m-stage { border-top: 0; padding-top: 14px; }
+  .m-interface .m-stage::before { content: ""; position: absolute; top: 4px; left: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--m-line); }
+  .m-interface .m-stage::after { content: ""; position: absolute; top: 7px; left: 9px; right: 0; height: 1px; background: var(--m-line); }
+  .m-interface .m-stage:last-child::after { display: none; }
+  .m-interface .m-stage.done::before { background: var(--m-accent); }
+  .m-interface .m-stage.done::after { background: var(--m-line); }
+  .m-interface .m-stage em { display: none; }
+  .m-interface .m-run h3 { font-size: 20px; letter-spacing: -0.035em; }
+  .m-interface .m-card:first-child { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 2px 12px; background: var(--m-ink); border-color: var(--m-ink); padding: 11px 13px 10px; color: #fff; }
+  .m-interface .m-card:first-child .m-label { color: #adb7c9; }
+  .m-interface .m-card:first-child .m-value { grid-row: 2; font-size: 24px; color: #fff; }
+  .m-interface .m-card:first-child .m-small { grid-row: 2; grid-column: 2; color: #c4ccda; text-align: right; padding-bottom: 3px; }
+  .m-interface .m-value { font-size: 20px; }
+  .m-interface .m-pairrow { border-radius: 12px; }
+  .m-interface .m-pairtag { border-radius: 99px; }
+  .m-interface .m-title-seam { width: 58px; height: 4px; margin-top: 9px; border-radius: 99px; background: linear-gradient(90deg, var(--m-a) 0 45%, transparent 45% 55%, var(--m-b) 55% 100%); }
+
+  /* C — Blueprint */
+  .m-blueprint {
+    --m-bg: #f7f9fd;
+    --m-surface: #ffffff;
+    --m-surface2: #edf2fa;
+    --m-ink: #0e1b2b;
+    --m-soft: #42516a;
+    --m-muted: #728299;
+    --m-line: #c9d5e6;
+    --m-accent: #1d4ed8;
+    --m-a: #1d4ed8;
+    --m-b: #e05a36;
+    --m-gold: #c98a17;
+    --m-heat: #1d4ed8;
+    --m-ok: #0b7a5a;
+    --m-ok-soft: #e7f5ef;
+    --m-ok-line: #b3d9c8;
+    --m-radius: 0px;
+    --m-display: "IBM Plex Sans Condensed", sans-serif;
+    --m-sans: "IBM Plex Sans", sans-serif;
+    --m-mono: "IBM Plex Mono", monospace;
+    border-color: #c4d0e1;
+    border-radius: 3px;
+    background-color: var(--m-bg);
+    background-image: linear-gradient(rgba(29, 78, 216, 0.055) 1px, transparent 1px), linear-gradient(90deg, rgba(29, 78, 216, 0.055) 1px, transparent 1px);
+    background-size: 18px 18px;
+    background-position: -1px -1px;
+  }
+  .m-blueprint .m-brand, .m-blueprint .m-run h3, .m-blueprint .m-value { text-transform: uppercase; }
+  .m-blueprint .m-brand { font-size: 13px; letter-spacing: 0.05em; }
+  .m-blueprint .m-run h3 { font-size: 19px; letter-spacing: 0.01em; line-height: 1.05; }
+  .m-blueprint .m-kicker, .m-blueprint .m-label, .m-blueprint .m-viz-label { letter-spacing: 0.09em; }
+  .m-blueprint .m-card { position: relative; border-color: #b8c6da; }
+  .m-blueprint .m-card::before, .m-blueprint .m-card::after { content: ""; position: absolute; width: 5px; height: 5px; border-color: #1d4ed8; border-style: solid; }
+  .m-blueprint .m-card::before { top: -1px; left: -1px; border-width: 1px 0 0 1px; }
+  .m-blueprint .m-card::after { right: -1px; bottom: -1px; border-width: 0 1px 1px 0; }
+  .m-blueprint .m-value { font-family: var(--m-mono); font-size: 20px; font-weight: 600; letter-spacing: -0.04em; text-transform: none; }
+  .m-blueprint .m-stage { border-top: 0; border-left: 2px solid var(--m-line); padding: 0 0 0 5px; }
+  .m-blueprint .m-stage.done { border-left-color: var(--m-accent); }
+  .m-blueprint .m-stage em { display: block; color: var(--m-accent); font-size: 6.5px; }
+  .m-blueprint .m-stages { gap: 5px; }
+  .m-blueprint .m-pairtag { border-radius: 0; }
+  .m-blueprint .m-chart, .m-blueprint .m-map { border-radius: 0; border-color: #b8c6da; }
+  .m-blueprint .m-pairrow { border-radius: 0; }
+  .m-blueprint .m-status { border-radius: 0; }
+
+  /* Notes below the mock */
+  .fit { margin: 0 0 12px; padding: 0; list-style: none; display: grid; gap: 7px; }
+  .fit li { position: relative; padding-left: 13px; color: var(--board-soft); font-size: 12px; line-height: 1.45; }
+  .fit li::before { content: ""; position: absolute; left: 0; top: 0.6em; width: 5px; height: 5px; border-radius: 50%; background: var(--board-ink); }
+  .fit strong { color: var(--board-ink); font-weight: 600; }
+
+  .swatch-label, .section-mini { display: block; margin: 0 0 5px; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--board-muted); }
+  .swatches { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; margin-bottom: 13px; }
+  .swatch { min-width: 0; }
+  .swatch i { display: block; width: 100%; height: 23px; border: 1px solid rgba(12, 18, 24, 0.12); border-radius: 3px; }
+  .swatch span { display: block; margin-top: 3px; color: var(--board-soft); font-size: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .swatch code { display: block; color: var(--board-muted); font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 7px; }
+
+  .specimen { padding: 9px 10px; border: 1px solid var(--board-line); background: #fff; border-radius: 3px; }
+  .specimen-line { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 16px; line-height: 1.2; letter-spacing: -0.02em; }
+  .specimen-line span { flex: none; font-size: 11px; letter-spacing: 0; }
+  .specimen-families { margin-top: 5px; color: var(--board-muted); font-size: 9px; line-height: 1.35; }
+
+  .tradeoff { margin: 10px 0 0; padding-top: 9px; border-top: 1px solid var(--board-line); color: var(--board-muted); font-size: 10.5px; line-height: 1.45; }
+  .tradeoff strong { color: var(--board-soft); font-weight: 600; }
+
+  .verdict { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(300px, 0.6fr); gap: 34px; align-items: start; margin-top: 22px; padding: 24px 26px; border: 1px solid var(--board-ink); background: #181b1e; color: #f1f1ec; border-radius: 5px; }
+  .verdict .kicker { color: #9ea3a7; }
+  .verdict h2 { margin: 8px 0 8px; font-family: "Sora", sans-serif; font-size: 28px; line-height: 1.05; letter-spacing: -0.035em; font-weight: 600; }
+  .verdict p { margin: 0; color: #b8bec2; font-size: 13px; line-height: 1.55; max-width: 76ch; }
+  .verdict p strong { color: #f1f1ec; font-weight: 600; }
+  .verdict-side { border-left: 1px solid #3a3f43; padding-left: 22px; }
+  .verdict-side h3 { margin: 4px 0 7px; font-family: "Inter", sans-serif; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: #9ea3a7; font-weight: 600; }
+  .verdict-side p { font-size: 12px; line-height: 1.55; color: #c2c7cb; }
+  .verdict-side p + p { margin-top: 8px; }
+
+  .board-foot { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-top: 16px; color: var(--board-muted); font-size: 10px; line-height: 1.45; }
+  .board-foot strong { color: var(--board-soft); font-weight: 600; }
+
+  @media (max-width: 1120px) {
+    .board-head { grid-template-columns: 1fr; gap: 16px; }
+    .directions { grid-template-columns: 1fr; }
+    .dir-head { min-height: 0; }
+    .verdict { grid-template-columns: 1fr; gap: 20px; }
+    .verdict-side { border-left: 0; border-top: 1px solid #3a3f43; padding-left: 0; padding-top: 16px; }
+  }
+  @media print {
+    .board { width: 100%; padding: 20px; }
+    .directions { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="board">
+  <div class="topline">
+    <span class="kicker">Complex MD · visual directions · 18 December 2026</span>
+    <span class="stamp">Static design board · not wired to the app</span>
+  </div>
+
+  <header class="board-head">
+    <div>
+      <span class="kicker">The brief</span>
+      <h1>Make it feel like a protein-complex instrument, not a second lab notebook.</h1>
+    </div>
+    <p class="lede">The current UI borrows the warm paper, serif headings and green accent of the newer <strong>Detergent MD</strong> panels. These three directions keep the same honest content but give the complex dashboard its own scientific character. Each mock uses the real <strong>1AFO smoke-run</strong> numbers.</p>
+  </header>
+
+  <main class="directions">
+    <!-- ===================================================== A -->
+    <article class="dir">
+      <div class="dir-head">
+        <span class="letter">A</span>
+        <div>
+          <h2>Bilayer</h2>
+          <p class="sub">Dark instrument mode: a trajectory viewer crossed with a readout strip.</p>
+        </div>
+      </div>
+
+      <div class="mock m-bilayer">
+        <div class="m-top">
+          <span class="m-mark"><i></i></span>
+          <span class="m-brand">Complex MD</span>
+          <span class="m-conn">connected</span>
+        </div>
+        <div class="m-nav"><b>Runs</b><span>New run</span><span>Methods</span></div>
+        <div class="m-run">
+          <div>
+            <span class="m-kicker">Run view · 0.1 ns smoke</span>
+            <h3>Glycophorin A dimer</h3>
+            <span class="m-meta">Chains A–B · POPC · 6/6 stages</span>
+          </div>
+          <span class="m-status">completed</span>
+        </div>
+        <div class="m-stages">
+          <div class="m-stage done"><em>01</em>Build CG</div>
+          <div class="m-stage done"><em>02</em>Membrane</div>
+          <div class="m-stage done"><em>03</em>Minimise</div>
+          <div class="m-stage done"><em>04</em>Equil.</div>
+          <div class="m-stage done"><em>05</em>Production</div>
+          <div class="m-stage done"><em>06</em>Analyse</div>
+        </div>
+        <div class="m-cards">
+          <div class="m-card"><span class="m-label">Interfaces</span><span class="m-value">1</span><span class="m-small">1 retained</span></div>
+          <div class="m-card"><span class="m-label">Retention</span><span class="m-value">92%</span><span class="m-small">mean</span></div>
+          <div class="m-card"><span class="m-label">Hotspots</span><span class="m-value">21</span><span class="m-small">candidates</span></div>
+          <div class="m-card"><span class="m-label">Strongest</span><span class="m-value">−158</span><span class="m-small">kJ/mol · A–B</span></div>
+        </div>
+        <div class="m-pairrow">
+          <span class="m-pairtag">A–B</span>
+          <span>21 contacts</span>
+          <span><strong>92%</strong> retained</span>
+          <span><strong>−158.2</strong> kJ/mol</span>
+        </div>
+        <div class="m-viz">
+          <div class="m-chart">
+            <div class="m-viz-label"><span>Retention</span><span>0.1 ns</span></div>
+            <svg viewBox="0 0 170 44" role="img" aria-label="Retention sketch">
+              <line class="grid" x1="0" y1="8" x2="170" y2="8"></line>
+              <line class="grid" x1="0" y1="24" x2="170" y2="24"></line>
+              <line class="grid" x1="0" y1="40" x2="170" y2="40"></line>
+              <polyline points="0,14 22,11 44,15 65,10 88,13 112,9 135,12 152,10 170,8"></polyline>
+            </svg>
+          </div>
+          <div class="m-map">
+            <div class="m-viz-label"><span>A × B</span><span>contacts</span></div>
+            <svg viewBox="0 0 96 44" role="img" aria-label="Contact map sketch">
+              <g>
+                <rect class="empty" x="2" y="2" width="5" height="5"></rect><rect class="empty" x="8" y="2" width="5" height="5"></rect><rect class="empty" x="14" y="2" width="5" height="5"></rect><rect class="empty" x="20" y="2" width="5" height="5"></rect><rect class="empty" x="26" y="2" width="5" height="5"></rect><rect class="empty" x="32" y="2" width="5" height="5"></rect><rect class="empty" x="38" y="2" width="5" height="5"></rect>
+                <rect class="empty" x="2" y="8" width="5" height="5"></rect><rect class="heat" x="8" y="8" width="5" height="5"></rect><rect class="heat" x="14" y="8" width="5" height="5" opacity=".55"></rect><rect class="empty" x="20" y="8" width="5" height="5"></rect><rect class="empty" x="26" y="8" width="5" height="5"></rect><rect class="empty" x="32" y="8" width="5" height="5"></rect><rect class="empty" x="38" y="8" width="5" height="5"></rect>
+                <rect class="empty" x="2" y="14" width="5" height="5"></rect><rect class="heat" x="8" y="14" width="5" height="5" opacity=".35"></rect><rect class="heat" x="14" y="14" width="5" height="5"></rect><rect class="heat" x="20" y="14" width="5" height="5"></rect><rect class="empty" x="26" y="14" width="5" height="5"></rect><rect class="empty" x="32" y="14" width="5" height="5"></rect><rect class="empty" x="38" y="14" width="5" height="5"></rect>
+                <rect class="empty" x="2" y="20" width="5" height="5"></rect><rect class="empty" x="8" y="20" width="5" height="5"></rect><rect class="heat" x="14" y="20" width="5" height="5" opacity=".55"></rect><rect class="heat" x="20" y="20" width="5" height="5"></rect><rect class="heat" x="26" y="20" width="5" height="5"></rect><rect class="empty" x="32" y="20" width="5" height="5"></rect><rect class="empty" x="38" y="20" width="5" height="5"></rect>
+                <rect class="empty" x="2" y="26" width="5" height="5"></rect><rect class="empty" x="8" y="26" width="5" height="5"></rect><rect class="empty" x="14" y="26" width="5" height="5"></rect><rect class="heat" x="20" y="26" width="5" height="5" opacity=".35"></rect><rect class="heat" x="26" y="26" width="5" height="5" opacity=".7"></rect><rect class="heat" x="32" y="26" width="5" height="5" opacity=".3"></rect><rect class="empty" x="38" y="26" width="5" height="5"></rect>
+                <rect class="empty" x="2" y="32" width="5" height="5"></rect><rect class="empty" x="8" y="32" width="5" height="5"></rect><rect class="empty" x="14" y="32" width="5" height="5"></rect><rect class="empty" x="20" y="32" width="5" height="5"></rect><rect class="empty" x="26" y="32" width="5" height="5"></rect><rect class="heat" x="32" y="32" width="5" height="5" opacity=".5"></rect><rect class="empty" x="38" y="32" width="5" height="5"></rect>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <ul class="fit">
+        <li><strong>Membrane as a place.</strong> Cyan and coral beads are chains A and B, amber is lipid, and the six stages read as a membrane track.</li>
+        <li><strong>Made for the viewer, not the page.</strong> Dark surfaces suit trajectory watching and make energy traces glow without the glare of a white sheet.</li>
+      </ul>
+
+      <span class="swatch-label">Palette</span>
+      <div class="swatches">
+        <div class="swatch"><i style="background:#09141E"></i><span>Ink</span><code>#09141E</code></div>
+        <div class="swatch"><i style="background:#10202D"></i><span>Surface</span><code>#10202D</code></div>
+        <div class="swatch"><i style="background:#A7E06A"></i><span>Lime</span><code>#A7E06A</code></div>
+        <div class="swatch"><i style="background:#57C7E3"></i><span>Chain A</span><code>#57C7E3</code></div>
+        <div class="swatch"><i style="background:#FF8C69"></i><span>Chain B</span><code>#FF8C69</code></div>
+        <div class="swatch"><i style="background:#E2B36A"></i><span>Lipid</span><code>#E2B36A</code></div>
+      </div>
+
+      <span class="section-mini">Type</span>
+      <div class="specimen">
+        <div class="specimen-line" style="font-family:'Space Grotesk'">Interface stability <span style="font-family:'JetBrains Mono'">−158.2 ± 6.7</span></div>
+        <div class="specimen-families">Space Grotesk display · Inter body · JetBrains Mono data</div>
+      </div>
+      <p class="tradeoff"><strong>Trade-off:</strong> Methods prose needs a light reading mode; this is strongest as the analysis workspace, not the manual.</p>
+    </article>
+
+    <!-- ===================================================== B -->
+    <article class="dir">
+      <div class="dir-head">
+        <span class="letter">B</span>
+        <div>
+          <h2>Interface</h2>
+          <p class="sub">Two chains, one seam: chain color and pair identity drive the whole system.</p>
+        </div>
+      </div>
+
+      <div class="mock m-interface">
+        <div class="m-top">
+          <span class="m-mark"><i></i></span>
+          <span class="m-brand">Complex MD</span>
+          <span class="m-conn">connected</span>
+        </div>
+        <div class="m-nav"><b>Runs</b><span>New run</span><span>Methods</span></div>
+        <div class="m-run">
+          <div>
+            <span class="m-kicker">Run view · 0.1 ns smoke</span>
+            <h3>Glycophorin A dimer</h3>
+            <div class="m-title-seam"></div>
+            <span class="m-meta">Chains A–B · POPC · 6/6 stages</span>
+          </div>
+          <span class="m-status">completed</span>
+        </div>
+        <div class="m-stages">
+          <div class="m-stage done"><em>01</em>Build CG</div>
+          <div class="m-stage done"><em>02</em>Membrane</div>
+          <div class="m-stage done"><em>03</em>Minimise</div>
+          <div class="m-stage done"><em>04</em>Equil.</div>
+          <div class="m-stage done"><em>05</em>Production</div>
+          <div class="m-stage done"><em>06</em>Analyse</div>
+        </div>
+        <div class="m-cards">
+          <div class="m-card"><span class="m-label">Predicted interfaces</span><span class="m-value">1</span><span class="m-small">1 retained · 0 lost</span></div>
+          <div class="m-card"><span class="m-label">Mean retention</span><span class="m-value">92%</span><span class="m-small">predicted pairs</span></div>
+          <div class="m-card"><span class="m-label">Hotspots</span><span class="m-value">21</span><span class="m-small">candidates</span></div>
+          <div class="m-card"><span class="m-label">Strongest pair</span><span class="m-value">−158</span><span class="m-small">kJ/mol · A–B</span></div>
+        </div>
+        <div class="m-pairrow">
+          <span class="m-pairtag">A–B</span>
+          <span>21 contacts</span>
+          <span><strong>92%</strong> retained</span>
+          <span><strong>−158.2</strong> kJ/mol</span>
+        </div>
+        <div class="m-viz">
+          <div class="m-chart">
+            <div class="m-viz-label"><span>Retention</span><span>0.1 ns</span></div>
+            <svg viewBox="0 0 170 44" role="img" aria-label="Retention sketch">
+              <line class="grid" x1="0" y1="8" x2="170" y2="8"></line>
+              <line class="grid" x1="0" y1="24" x2="170" y2="24"></line>
+              <line class="grid" x1="0" y1="40" x2="170" y2="40"></line>
+              <polyline points="0,14 22,11 44,15 65,10 88,13 112,9 135,12 152,10 170,8"></polyline>
+            </svg>
+          </div>
+          <div class="m-map">
+            <div class="m-viz-label"><span>A × B</span><span>contacts</span></div>
+            <svg viewBox="0 0 96 44" role="img" aria-label="Contact map sketch">
+              <g>
+                <rect class="empty" x="2" y="2" width="5" height="5"></rect><rect class="empty" x="8" y="2" width="5" height="5"></rect><rect class="empty" x="14" y="2" width="5" height="5"></rect><rect class="empty" x="20" y="2" width="5" height="5"></rect><rect class="empty" x="26" y="2" width="5" height="5"></rect><rect class="empty" x="32" y="2" width="5" height="5"></rect><rect class="empty" x="38" y="2" width="5" height="5"></rect>
+                <rect class="empty" x="2" y="8" width="5" height="5"></rect><rect class="heat" x="8" y="8" width="5" height="5"></rect><rect class="heat" x="14" y="8" width="5" height="5" opacity=".55"></rect><rect class="empty" x="20" y="8" width="5" height="5"></rect><rect class="empty" x="26" y="8" width="5" height="5"></rect><rect class="empty" x="32" y="8" width="5" height="5"></rect><rect class="empty" x="38" y="8" width="5" height="5"></rect>
+                <rect class="empty" x="2" y="14" width="5" height="5"></rect><rect class="heat" x="8" y="14" width="5" height="5" opacity=".35"></rect><rect class="heat" x="14" y="14" width="5" height="5"></rect><rect class="heat" x="20" y="14" width="5" height="5"></rect><rect class="empty" x="26" y="14" width="5" height="5"></rect><rect class="empty" x="32" y="14" width="5" height="5"></rect><rect class="empty" x="38" y="14" width="5" height="5"></rect>
+                <rect class="empty" x="2" y="20" width="5" height="5"></rect><rect class="empty" x="8" y="20" width="5" height="5"></rect><rect class="heat" x="14" y="20" width="5" height="5" opacity=".55"></rect><rect class="heat" x="20" y="20" width="5" height="5"></rect><rect class="heat" x="26" y="20" width="5" height="5"></rect><rect class="empty" x="32" y="20" width="5" height="5"></rect><rect class="empty" x="38" y="20" width="5" height="5"></rect>
+                <rect class="empty" x="2" y="26" width="5" height="5"></rect><rect class="empty" x="8" y="26" width="5" height="5"></rect><rect class="empty" x="14" y="26" width="5" height="5"></rect><rect class="heat" x="20" y="26" width="5" height="5" opacity=".35"></rect><rect class="heat" x="26" y="26" width="5" height="5" opacity=".7"></rect><rect class="heat" x="32" y="26" width="5" height="5" opacity=".3"></rect><rect class="empty" x="38" y="26" width="5" height="5"></rect>
+                <rect class="empty" x="2" y="32" width="5" height="5"></rect><rect class="empty" x="8" y="32" width="5" height="5"></rect><rect class="empty" x="14" y="32" width="5" height="5"></rect><rect class="empty" x="20" y="32" width="5" height="5"></rect><rect class="empty" x="26" y="32" width="5" height="5"></rect><rect class="heat" x="32" y="32" width="5" height="5" opacity=".5"></rect><rect class="empty" x="38" y="32" width="5" height="5"></rect>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <ul class="fit">
+        <li><strong>The pair is the unit.</strong> Color names chain A and chain B; a two-tone seam sits under the run title; the verdict is a single dark card above quieter numbers.</li>
+        <li><strong>Cool and precise.</strong> White-blue paper, 14 px radii and IBM Plex measurements feel like a working tool, not a journal page.</li>
+      </ul>
+
+      <span class="swatch-label">Palette</span>
+      <div class="swatches">
+        <div class="swatch"><i style="background:#F5F7FC"></i><span>Paper</span><code>#F5F7FC</code></div>
+        <div class="swatch"><i style="background:#101A2B"></i><span>Ink</span><code>#101A2B</code></div>
+        <div class="swatch"><i style="background:#5B4BFF"></i><span>Chain A</span><code>#5B4BFF</code></div>
+        <div class="swatch"><i style="background:#FF6B45"></i><span>Chain B</span><code>#FF6B45</code></div>
+        <div class="swatch"><i style="background:#0E9F8A"></i><span>Interface</span><code>#0E9F8A</code></div>
+        <div class="swatch"><i style="background:#C8A76C"></i><span>Membrane</span><code>#C8A76C</code></div>
+      </div>
+
+      <span class="section-mini">Type</span>
+      <div class="specimen">
+        <div class="specimen-line" style="font-family:'Sora'">Interface stability <span style="font-family:'IBM Plex Mono'">−158.2 ± 6.7</span></div>
+        <div class="specimen-families">Sora display · IBM Plex Sans body · IBM Plex Mono data</div>
+      </div>
+      <p class="tradeoff"><strong>Trade-off:</strong> chain colors only work if they stay semantic. Violet and coral should mean chains A and B, never “success” or “warning”.</p>
+    </article>
+
+    <!-- ===================================================== C -->
+    <article class="dir">
+      <div class="dir-head">
+        <span class="letter">C</span>
+        <div>
+          <h2>Blueprint</h2>
+          <p class="sub">A protocol printout: graph paper, registration ticks, condensed headings, mono values.</p>
+        </div>
+      </div>
+
+      <div class="mock m-blueprint">
+        <div class="m-top">
+          <span class="m-mark"><i></i></span>
+          <span class="m-brand">Complex MD</span>
+          <span class="m-conn">connected</span>
+        </div>
+        <div class="m-nav"><b>Runs</b><span>New run</span><span>Methods</span></div>
+        <div class="m-run">
+          <div>
+            <span class="m-kicker">Run view · 0.1 ns smoke</span>
+            <h3>Glycophorin A dimer</h3>
+            <span class="m-meta">Chains A–B · POPC · 6/6 stages</span>
+          </div>
+          <span class="m-status">completed</span>
+        </div>
+        <div class="m-stages">
+          <div class="m-stage done"><em>01</em>Build CG</div>
+          <div class="m-stage done"><em>02</em>Membrane</div>
+          <div class="m-stage done"><em>03</em>Minimise</div>
+          <div class="m-stage done"><em>04</em>Equil.</div>
+          <div class="m-stage done"><em>05</em>Production</div>
+          <div class="m-stage done"><em>06</em>Analyse</div>
+        </div>
+        <div class="m-cards">
+          <div class="m-card"><span class="m-label">Predicted interfaces</span><span class="m-value">1</span><span class="m-small">1 retained · 0 lost</span></div>
+          <div class="m-card"><span class="m-label">Mean retention</span><span class="m-value">92%</span><span class="m-small">predicted pairs</span></div>
+          <div class="m-card"><span class="m-label">Hotspots</span><span class="m-value">21</span><span class="m-small">candidates</span></div>
+          <div class="m-card"><span class="m-label">Strongest pair</span><span class="m-value">−158</span><span class="m-small">kJ/mol · A–B</span></div>
+        </div>
+        <div class="m-pairrow">
+          <span class="m-pairtag">A–B</span>
+          <span>21 contacts</span>
+          <span><strong>92%</strong> retained</span>
+          <span><strong>−158.2</strong> kJ/mol</span>
+        </div>
+        <div class="m-viz">
+          <div class="m-chart">
+            <div class="m-viz-label"><span>Retention</span><span>0.1 ns</span></div>
+            <svg viewBox="0 0 170 44" role="img" aria-label="Retention sketch">
+              <line class="grid" x1="0" y1="8" x2="170" y2="8"></line>
+              <line class="grid" x1="0" y1="24" x2="170" y2="24"></line>
+              <line class="grid" x1="0" y1="40" x2="170" y2="40"></line>
+              <polyline points="0,14 22,11 44,15 65,10 88,13 112,9 135,12 152,10 170,8"></polyline>
+            </svg>
+          </div>
+          <div class="m-map">
+            <div class="m-viz-label"><span>A × B</span><span>contacts</span></div>
+            <svg viewBox="0 0 96 44" role="img" aria-label="Contact map sketch">
+              <g>
+                <rect class="empty" x="2" y="2" width="5" height="5"></rect><rect class="empty" x="8" y="2" width="5" height="5"></rect><rect class="empty" x="14" y="2" width="5" height="5"></rect><rect class="empty" x="20" y="2" width="5" height="5"></rect><rect class="empty" x="26" y="2" width="5" height="5"></rect><rect class="empty" x="32" y="2" width="5" height="5"></rect><rect class="empty" x="38" y="2" width="5" height="5"></rect>
+                <rect class="empty" x="2" y="8" width="5" height="5"></rect><rect class="heat" x="8" y="8" width="5" height="5"></rect><rect class="heat" x="14" y="8" width="5" height="5" opacity=".55"></rect><rect class="empty" x="20" y="8" width="5" height="5"></rect><rect class="empty" x="26" y="8" width="5" height="5"></rect><rect class="empty" x="32" y="8" width="5" height="5"></rect><rect class="empty" x="38" y="8" width="5" height="5"></rect>
+                <rect class="empty" x="2" y="14" width="5" height="5"></rect><rect class="heat" x="8" y="14" width="5" height="5" opacity=".35"></rect><rect class="heat" x="14" y="14" width="5" height="5"></rect><rect class="heat" x="20" y="14" width="5" height="5"></rect><rect class="empty" x="26" y="14" width="5" height="5"></rect><rect class="empty" x="32" y="14" width="5" height="5"></rect><rect class="empty" x="38" y="14" width="5" height="5"></rect>
+                <rect class="empty" x="2" y="20" width="5" height="5"></rect><rect class="empty" x="8" y="20" width="5" height="5"></rect><rect class="heat" x="14" y="20" width="5" height="5" opacity=".55"></rect><rect class="heat" x="20" y="20" width="5" height="5"></rect><rect class="heat" x="26" y="20" width="5" height="5"></rect><rect class="empty" x="32" y="20" width="5" height="5"></rect><rect class="empty" x="38" y="20" width="5" height="5"></rect>
+                <rect class="empty" x="2" y="26" width="5" height="5"></rect><rect class="empty" x="8" y="26" width="5" height="5"></rect><rect class="empty" x="14" y="26" width="5" height="5"></rect><rect class="heat" x="20" y="26" width="5" height="5" opacity=".35"></rect><rect class="heat" x="26" y="26" width="5" height="5" opacity=".7"></rect><rect class="heat" x="32" y="26" width="5" height="5" opacity=".3"></rect><rect class="empty" x="38" y="26" width="5" height="5"></rect>
+                <rect class="empty" x="2" y="32" width="5" height="5"></rect><rect class="empty" x="8" y="32" width="5" height="5"></rect><rect class="empty" x="14" y="32" width="5" height="5"></rect><rect class="empty" x="20" y="32" width="5" height="5"></rect><rect class="empty" x="26" y="32" width="5" height="5"></rect><rect class="heat" x="32" y="32" width="5" height="5" opacity=".5"></rect><rect class="empty" x="38" y="32" width="5" height="5"></rect>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <ul class="fit">
+        <li><strong>Protocol, not prose.</strong> Stages 01–06, registration ticks and graph paper make the run feel like an instrument printout.</li>
+        <li><strong>Numbers lead.</strong> Condensed uppercase labels and monospaced values are quick to scan in long queues and tables.</li>
+      </ul>
+
+      <span class="swatch-label">Palette</span>
+      <div class="swatches">
+        <div class="swatch"><i style="background:#F7F9FD"></i><span>Grid</span><code>#F7F9FD</code></div>
+        <div class="swatch"><i style="background:#0E1B2B"></i><span>Ink</span><code>#0E1B2B</code></div>
+        <div class="swatch"><i style="background:#1D4ED8"></i><span>Chain A</span><code>#1D4ED8</code></div>
+        <div class="swatch"><i style="background:#E05A36"></i><span>Chain B</span><code>#E05A36</code></div>
+        <div class="swatch"><i style="background:#C98A17"></i><span>Signal</span><code>#C98A17</code></div>
+        <div class="swatch"><i style="background:#C9D5E6"></i><span>Rule</span><code>#C9D5E6</code></div>
+      </div>
+
+      <span class="section-mini">Type</span>
+      <div class="specimen">
+        <div class="specimen-line" style="font-family:'IBM Plex Sans Condensed'; text-transform:uppercase; letter-spacing:.02em; font-size:14px">Interface stability <span style="font-family:'IBM Plex Mono'; letter-spacing:0">−158.2 ± 6.7</span></div>
+        <div class="specimen-families">IBM Plex Sans Condensed display · IBM Plex Sans body · IBM Plex Mono data</div>
+      </div>
+      <p class="tradeoff"><strong>Trade-off:</strong> condensed caps and graph paper can feel cold; best for data-heavy pages, not the Methods narrative.</p>
+    </article>
+  </main>
+
+  <section class="verdict">
+    <div>
+      <span class="kicker">Recommendation</span>
+      <h2>Build “Interface” first.</h2>
+      <p>It makes the subject of the dashboard — two chains and the surface between them — the visual system. Chain A violet, chain B coral, a two-tone seam under the run title, one dark verdict card, and measurements in IBM Plex Mono. It is light like a working tool, and it shares neither the paper, serif and green of the current UI nor the Zilla Slab and Archivo of the newer Detergent MD panels.</p>
+    </div>
+    <div class="verdict-side">
+      <h3>Borrow from the others</h3>
+      <p><strong>From Bilayer:</strong> the single readout strip and the optional dark workspace for long analysis sessions.</p>
+      <p><strong>From Blueprint:</strong> numbered stage protocol, mono labels and tighter tables; leave the graph-paper background out of the default.</p>
+      <p><strong>Keep regardless:</strong> chain colors never carry status alone; focus rings, contrast and plain-language labels stay.</p>
+    </div>
+  </section>
+
+  <footer class="board-foot">
+    <span><strong>What this is:</strong> a static design board for discussion. It does not change the running dashboard; the numbers come from the 1AFO smoke run.</span>
+    <span>Complex MD · visual directions · 18 Dec 2026</span>
+  </footer>
+</div>
+</body>
+</html>

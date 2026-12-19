@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Run{% endblock %}
+{% block content %}
+<section class="run-head">
+  <a class="back-link" href="/runs">← All runs</a>
+  <div class="run-title-row">
+    <div>
+      <h1 id="run-title">Loading run…</h1>
+      <p id="run-lede" class="lede"></p>
+    </div>
+    <span id="run-status" class="pill neutral">loading</span>
+  </div>
+  <div class="run-actions">
+    <button id="cancel-run" class="button secondary" type="button" hidden>Cancel run</button>
+    <button id="retry-run" class="button secondary" type="button" hidden>Retry run</button>
+    <a class="button ghost" href="/new">New run</a>
+  </div>
+</section>
+
+<div id="run-error" class="banner error" role="alert" hidden></div>
+
+<section class="panel" aria-labelledby="progress-title">
+  <div class="panel-head">
+    <h2 id="progress-title">Progress</h2>
+    <span id="run-progress" class="small muted" role="status"></span>
+  </div>
+  <ol id="stage-rail" class="stage-rail"></ol>
+  <p id="run-progress-copy" class="small muted"></p>
+</section>
+
+<section id="run-results" hidden></section>
+
+<section class="panel" id="log-panel">
+  <div class="panel-head">
+    <h2>Stage logs</h2>
+    <div class="inline-controls">
+      <label class="sr-only" for="log-stage">Stage</label>
+      <select id="log-stage"></select>
+      <button type="button" class="button ghost small-button" id="refresh-log">Refresh</button>
+    </div>
+  </div>
+  <pre id="log-content" class="log-output" tabindex="0">Choose a stage to read its command log.</pre>
+</section>
+{% endblock %}

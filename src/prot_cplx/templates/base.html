@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Complex MD{% endblock %} · Complex MD</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body data-page="{{ page }}" data-run-id="{{ run_id or '' }}">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="brand-block">
+        <img class="brand-icon" src="{{ url_for('static', filename='favicon.svg') }}" width="46" height="46" alt="">
+        <div class="brand-text">
+          <span class="eyebrow">Membrane protein complex stability server</span>
+          <h1><a href="/runs">Complex MD</a></h1>
+          <p class="tagline">Coarse-grained stability checks for predicted membrane-protein complexes.</p>
+        </div>
+      </div>
+      <div class="header-side">
+        <span class="edition">Local research server</span>
+        <span class="edition">Martini 3 · GROMACS</span>
+        <span id="connection" class="connection" role="status">Connecting…</span>
+      </div>
+    </header>
+    <nav class="main-nav" aria-label="Primary">
+      <a href="/runs" class="{{ 'active' if active == 'runs' }}"{% if active == 'runs' %} aria-current="page"{% endif %}>Runs</a>
+      <span class="nav-sep" aria-hidden="true">|</span>
+      <a href="/new" class="{{ 'active' if active == 'new' }}"{% if active == 'new' %} aria-current="page"{% endif %}>New run</a>
+      <span class="nav-sep" aria-hidden="true">|</span>
+      <a href="/methods" class="{{ 'active' if active == 'methods' }}"{% if active == 'methods' %} aria-current="page"{% endif %}>Methods</a>
+    </nav>
+    <main id="main">
+      <div id="global-notice" class="notice" role="status" hidden></div>
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer">
+      <span>Local research dashboard. Best viewed at 1024 × 768.</span>
+      <span>Simulation evidence is not a substitute for experimental validation.</span>
+    </footer>
+  </div>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>

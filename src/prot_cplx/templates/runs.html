@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Runs{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>Runs</h1>
+    <p class="lede">Each run takes one predicted complex through a coarse-grained membrane simulation and reports
+      whether its predicted interfaces stay together.</p>
+  </div>
+  <a class="button primary" href="/new">New run</a>
+</section>
+
+<div id="readiness-banner" class="banner warn" role="status" hidden></div>
+<div id="running-now" class="running-now" hidden></div>
+
+<section class="panel" aria-labelledby="runs-list-title">
+  <div class="panel-head">
+    <h2 id="runs-list-title">All runs</h2>
+    <span class="small muted" id="runs-count"></span>
+  </div>
+  <div id="runs-list" class="runs-list">
+    <p class="muted">Loading runs…</p>
+  </div>
+</section>
+
+<section class="explainer-grid" aria-label="What a run does">
+  <div class="explainer">
+    <span class="eyebrow">HOW IT WORKS</span>
+    <h2>Six small steps, one clear question</h2>
+    <p>Does the interface you predicted survive a coarse-grained membrane simulation? The run builds the complex in
+      a POPC bilayer, relaxes it, simulates it, and measures which predicted contacts remain.</p>
+    <a href="/methods">Read what the numbers mean →</a>
+  </div>
+  <ol class="mini-steps">
+    <li><strong>Build CG model</strong><span>Each chain is mapped to Martini 3 beads.</span></li>
+    <li><strong>Build membrane system</strong><span>POPC, water and 0.15 M salt surround the complex.</span></li>
+    <li><strong>Minimise &amp; equilibrate</strong><span>Remove clashes, then relax temperature and pressure.</span></li>
+    <li><strong>Production MD</strong><span>A 20 fs coarse-grained trajectory records how the interface moves.</span></li>
+    <li><strong>Interface analysis</strong><span>Compare every frame with the interface you started from.</span></li>
+    <li><strong>Energy rerun</strong><span>Read the short-range interaction energy between each protein chain pair.</span></li>
+  </ol>
+</section>
+{% endblock %}

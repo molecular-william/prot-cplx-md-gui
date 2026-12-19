@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prot-cplx-md"
+version = "0.1.0"
+description = "A local dashboard for coarse-grained stability checks of predicted membrane-protein complexes."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "flask>=3.0",
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "MDAnalysis>=2.7",
+  "mdtraj>=1.9",
+  "vermouth>=0.15",
+  "insane>=1.2",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "playwright>=1.40"]
+
+[project.scripts]
+prot-cplx-md = "prot_cplx.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+prot_cplx = [
+  "templates/*.html",
+  "templates/**/*.html",
+  "static/*",
+  "forcefields/martini3/*",
+  "examples/*",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = [
+  "ignore:Reader has no dt information:UserWarning",
+  "ignore:Element information is missing:UserWarning",
+  "ignore:1 A\\^3 CRYST1 record:UserWarning",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 140
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["F", "E9", "I"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["prot_cplx"]

@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}New run{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1>New run</h1>
+    <p class="lede">Choose a predicted complex, say which chains belong in the membrane, and start a coarse-grained
+      stability check.</p>
+  </div>
+</section>
+
+<div class="new-layout">
+  <div class="new-main">
+    <section class="panel" id="step-structure">
+      <span class="eyebrow">STEP 1</span>
+      <h2>Choose a predicted complex</h2>
+      <p class="muted">Upload an AlphaFold, docking or homology model as a PDB file. Only the first model is used;
+        water, ions and ligands are ignored. The 20 standard amino acids are supported.</p>
+      <div class="upload-row">
+        <label class="button secondary file-button" for="structure-file">
+          Choose PDB file
+          <input id="structure-file" type="file" accept=".pdb,.ent">
+        </label>
+        <span class="or">or</span>
+        <button id="example-button" class="button ghost" type="button">Use the glycophorin A example</button>
+      </div>
+      <p class="hint">The example is the PDB 1AFO transmembrane dimer of human glycophorin A, a membrane
+        protein–membrane protein complex. It is small enough for a quick check of the pipeline.</p>
+      <p id="inspect-status" class="status-line" role="status" hidden></p>
+      <div id="inspect-error" class="banner error" role="alert" hidden></div>
+
+      <div id="inspection" hidden>
+        <div class="inspection-head">
+          <div>
+            <h3 id="structure-name"></h3>
+            <p class="muted small" id="structure-facts"></p>
+          </div>
+          <span class="pill neutral" id="structure-chains-pill"></span>
+        </div>
+        <div id="structure-warnings" class="banner warn" role="status" hidden></div>
+
+        <fieldset class="chain-fieldset">
+          <legend>Which chains are embedded in the membrane?</legend>
+          <p class="hint">Tick the chain(s) that pass through the membrane. Chains you do not tick are treated as
+            soluble or peripheral partners. The “possible membrane helix” hint is a simple hydrophobic-stretch
+            score, not a transmembrane predictor. Mean B-factor is pLDDT when the model came from AlphaFold.</p>
+          <div id="chain-list" class="chain-list"></div>
+          <p class="hint" id="chain-error" hidden></p>
+        </fieldset>
+      </div>
+    </section>
+
+    <section class="panel" id="step-settings" hidden>
+      <span class="eyebrow">STEP 2</span>
+      <h2>Set up the simulation</h2>
+      <div class="form-grid">
+        <label class="field field-wide">
+          <span>Run name</span>
+          <input id="run-name" type="text" maxlength="120" autocomplete="off" spellcheck="false">
+        </label>
+        <div class="field">
+          <span>Membrane composition</span>
+          <div class="fixed-value">POPC bilayer <span class="tag">baseline</span></div>
+          <small>One simple lipid is the starting point. Biologically relevant mixtures are planned.</small>
+        </div>
+        <label class="field">
+          <span>Orientation</span>
+          <select id="orientation">
+            <option value="auto">Auto-orient in the bilayer</option>
+            <option value="keep">Keep my input orientation</option>
+          </select>
+          <small>Auto aligns the long axis of the selected membrane chains to z. Use “keep” when your structure is already oriented (for example an OPM model).</small>
+        </label>
+        <label class="field">
+          <span>Production length (ns)</span>
+          <input id="production-ns" type="number" min="0.01" max="1000" step="0.01" value="100">
+          <small>A longer run gives the interface more time to relax; 100 ns is an initial check, not proof.</small>
+        </label>
+        <label class="field">
+          <span>Equilibration (ns)</span>
+          <input id="equilibration-ns" type="number" min="0.01" max="50" step="0.01" value="1">
+          <small>Split 20% NVT and 80% NPT with backbone restraints. Restraints are released for production.</small>
+        </label>
+        <label class="field">
+          <span>Temperature (K)</span>
+          <input id="temperature-k" type="number" min="250" max="400" step="1" value="310">
+        </label>
+        <label class="field">
+          <span>Salt (M)</span>
+          <input id="salt-molar" type="number" min="0" max="1" step="0.01" value="0.15">
+        </label>
+        <label class="field">
+          <span>GPU</span>
+          <select id="gpu-select">
+            <option value="">Auto — use the GPU with the most free memory</option>
+          </select>
+          <small>The dashboard does not reserve a GPU against other tools on this machine.</small>
+        </label>
+      </div>
+
+      <details class="advanced">
+        <summary>Box and advanced settings</summary>
+        <div class="form-grid">
+          <label class="field">
+            <span>Box width and depth (nm)</span>
+            <input id="box-xy-nm" type="number" min="6" max="60" step="0.5" value="9">
+            <small>A square membrane patch. It must fit the complex plus at least a few nanometres of lipid.</small>
+          </label>
+          <label class="field">
+            <span>Box height (nm)</span>
+            <input id="box-z-nm" type="number" min="7" max="80" step="0.5" value="12">
+            <small>Must be larger than the box width and depth so water layers fit above and below the membrane.</small>
+          </label>
+        </div>
+      </details>
+    </section>
+
+    <div class="actions" id="create-actions" hidden>
+      <button id="create-run" class="button primary" type="button" disabled>Create run</button>
+      <a class="button ghost" href="/runs">Cancel</a>
+      <span id="create-status" class="status-line" role="status" hidden></span>
+    </div>
+  </div>
+
+  <aside class="new-aside">
+    <section class="panel" id="readiness-panel">
+      <span class="eyebrow">TOOLS</span>
+      <h2>Is this machine ready?</h2>
+      <div id="readiness-list" class="readiness-list"><p class="muted small">Checking tools…</p></div>
+      <p id="readiness-message" class="small muted"></p>
+    </section>
+    <section class="panel">
+      <span class="eyebrow">WHAT YOU'LL GET</span>
+      <h2>Evidence, with limits shown</h2>
+      <ul class="plain-list">
+        <li><strong>Interface stability</strong><span>How many of the predicted residue contacts are still present over time.</span></li>
+        <li><strong>Interaction energy</strong><span>Mean short-range pair energy between each chain pair, in kJ/mol.</span></li>
+        <li><strong>Key residues</strong><span>Residues that stay in contact most often, with their partner residues.</span></li>
+        <li><strong>Contact map</strong><span>A per-residue picture of which contacts dominate the interface.</span></li>
+      </ul>
+      <p class="hint">This is one coarse-grained trajectory. It can show that a predicted interface is stable or
+        strained; it cannot prove binding or measure affinity. Read <a href="/methods">Methods</a> before drawing
+        conclusions.</p>
+    </section>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,6 @@
+{
+  "_comment": "Copy to config/tools.json to pin tool executables. Relative paths resolve from the repository root. A declared path is verified or reported missing; the dashboard does not substitute another executable.",
+  "gromacs": "/usr/local/gromacs/2026.3/bin/gmx",
+  "martinize2": ".venv/bin/martinize2",
+  "insane": ".venv/bin/insane"
+}

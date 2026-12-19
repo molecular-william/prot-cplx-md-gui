@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Complex MD — old-web drafts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --board-bg: #e8e8e4;
+    --board-ink: #1b1b1b;
+    --board-soft: #4d4d4d;
+    --board-muted: #6a6a66;
+    --board-line: #9c9c96;
+    --card: #fdfdfb;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--board-bg); }
+  body {
+    margin: 0;
+    background: var(--board-bg);
+    color: var(--board-ink);
+    font-family: Verdana, Tahoma, "DejaVu Sans", sans-serif;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  a { color: #0000cc; }
+  .board { width: min(1680px, 100%); margin: 0 auto; padding: 24px 26px 28px; }
+
+  .board-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; border-bottom: 2px solid #222; padding-bottom: 10px; margin-bottom: 16px; }
+  .board-head h1 { margin: 0 0 4px; font-family: Arial, "Liberation Sans", sans-serif; font-size: 26px; line-height: 1.05; letter-spacing: -0.01em; }
+  .board-head p { margin: 0; max-width: 800px; color: #3e3e3a; font-size: 12px; }
+  .stamp { flex: none; padding: 5px 8px; background: #f3f3ee; border: 1px solid #999; color: #4c4c48; font-family: "Courier New", "Liberation Mono", monospace; font-size: 10px; white-space: nowrap; }
+
+  .drafts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  .draft { min-width: 0; background: var(--card); border: 1px solid #888; }
+  .draft-bar { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 5px 8px; background: #d4d0c8; border-bottom: 1px solid #8a8a84; font-family: Verdana, Tahoma, sans-serif; font-size: 10.5px; font-weight: 700; }
+  .draft-bar span { font-weight: 400; font-size: 9px; color: #3c3c38; text-align: right; white-space: nowrap; }
+
+  .notes { padding: 11px 12px 12px; border-top: 1px solid #c5c5bf; }
+  .notes p { margin: 0 0 7px; font-size: 11px; line-height: 1.45; color: #33332f; }
+  .notes p:last-child { margin-bottom: 0; }
+  .notes strong { color: #111; }
+  .notes .fit { margin: 0 0 8px; padding: 0; list-style: none; font-size: 10.5px; line-height: 1.45; }
+  .notes .fit li { margin: 0 0 3px; padding-left: 12px; position: relative; color: #33332f; }
+  .notes .fit li::before { content: "·"; position: absolute; left: 2px; top: -1px; font-weight: bold; color: #555; }
+  .notes .meta { margin-top: 8px; padding-top: 6px; border-top: 1px dotted #bdbdb6; color: #5d5d58; font-family: "Courier New", "Liberation Mono", monospace; font-size: 9.5px; line-height: 1.4; }
+
+  .board-foot { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; flex-wrap: wrap; margin-top: 18px; padding-top: 10px; border-top: 1px solid #9c9c96; color: #4e4e49; font-size: 10.5px; }
+  .board-foot .fine { font-family: "Courier New", "Liberation Mono", monospace; font-size: 9.5px; color: #666660; }
+
+  /* ============================================================
+     Mock A — Lab homepage, c. 2001
+     ============================================================ */
+  .mock-lab {
+    margin: 10px;
+    padding: 12px 12px 10px;
+    background: #fff;
+    border: 1px solid #bdbdbd;
+    color: #000;
+    font-family: "Times New Roman", "Liberation Serif", Times, serif;
+    font-size: 11.5px;
+    line-height: 1.34;
+  }
+  .mock-lab a { color: #0000ee; text-decoration: underline; }
+  .lab-top { display: flex; align-items: flex-start; gap: 9px; }
+  .lab-icon { flex: none; width: 40px; height: 40px; }
+  .lab-title h1 { margin: 0; color: #000080; font-family: "Times New Roman", "Liberation Serif", serif; font-size: 23px; font-weight: 700; line-height: 1; letter-spacing: 0; }
+  .lab-title .tagline { margin-top: 2px; font-size: 11.5px; }
+  .lab-server { margin-left: auto; color: #555; font-family: Arial, "Liberation Sans", sans-serif; font-size: 8.5px; line-height: 1.35; text-align: right; white-space: nowrap; }
+  .lab-rule { margin: 8px 0 10px; border: 0; border-top: 1px solid #808080; }
+  .lab-cols { width: 100%; border-collapse: collapse; }
+  .lab-side { width: 108px; padding: 0 10px 0 0; border-right: 1px solid #c0c0c0; vertical-align: top; }
+  .lab-main { min-width: 0; padding-left: 11px; vertical-align: top; }
+  .lab-sidehead { margin: 9px 0 4px; padding: 2px 4px; background: #dcdcdc; border: 1px solid #9e9e9e; color: #000; font-family: Arial, "Liberation Sans", sans-serif; font-size: 8.5px; font-weight: 700; }
+  .lab-sidehead:first-child { margin-top: 0; }
+  .lab-nav { margin: 0; padding-left: 15px; line-height: 1.5; }
+  .lab-nav li { margin: 0; }
+  .lab-small { margin: 2px 0 6px; color: #222; font-size: 9.5px; line-height: 1.4; }
+  .lab-form { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; margin: 0; }
+  .lab-form input[type="text"] { width: 100%; padding: 2px 3px; background: #fff; border: 1px solid #7f9db9; color: #000; font: 9.5px "Courier New", "Liberation Mono", monospace; }
+  .lab-form input[type="submit"] { padding: 2px 6px; background: #d4d0c8; border: 1px solid #666; color: #000; font: 700 8.5px Arial, sans-serif; }
+  .lab-crumb { margin: 0 0 5px; font-family: Arial, "Liberation Sans", sans-serif; font-size: 9px; }
+  .lab-h2 { margin: 0 0 1px; font-family: "Times New Roman", "Liberation Serif", serif; font-size: 17px; font-weight: 700; line-height: 1.15; }
+  .lab-runline { margin: 0 0 7px; color: #333; font-family: Arial, "Liberation Sans", sans-serif; font-size: 9px; }
+  .lab-warn { margin: 0 0 8px; padding: 4px 6px; background: #ffffe0; border: 1px solid #d8d8a0; color: #333; font-size: 9.5px; line-height: 1.35; }
+  .lab-h3 { margin: 10px 0 4px; color: #000080; font-family: "Times New Roman", "Liberation Serif", serif; font-size: 12.5px; font-weight: 700; }
+  .lab-table { width: 100%; margin: 0 0 9px; border-collapse: separate; border-spacing: 1px; background: #8a8a8a; font-size: 9.5px; }
+  .lab-table th { padding: 3px 4px; background: #dedede; border: 1px solid #fff; color: #000; font-family: Arial, "Liberation Sans", sans-serif; font-size: 8.5px; font-weight: 700; text-align: left; }
+  .lab-table td { padding: 3px 4px; background: #fff; border: 1px solid #fff; vertical-align: top; }
+  .lab-table td.num { font-family: "Courier New", "Liberation Mono", monospace; white-space: nowrap; }
+  .lab-stages { width: 100%; margin: 0 0 8px; border-collapse: separate; border-spacing: 1px; background: #808080; }
+  .lab-stages td { padding: 3px 2px; background: #e7f4e7; border: 1px solid #fff; color: #005100; font-family: Arial, "Liberation Sans", sans-serif; font-size: 7.5px; text-align: center; white-space: nowrap; }
+  .lab-figure { margin: 0 0 8px; padding: 6px; background: #fff; border: 1px solid #808080; }
+  .lab-figcap { margin: 0 0 3px; font-family: Arial, "Liberation Sans", sans-serif; font-size: 8.5px; line-height: 1.35; }
+  .lab-chart { display: block; width: 100%; height: auto; }
+  .lab-chart text { fill: #000; font-family: Arial, "Liberation Sans", sans-serif; font-size: 7px; }
+  .lab-chart .axis { stroke: #000; stroke-width: 0.8; fill: none; }
+  .lab-chart .grid { stroke: #bbb; stroke-width: 0.5; stroke-dasharray: 2 2; }
+  .lab-chart .trace { fill: none; stroke: #0000cc; stroke-width: 1.2; stroke-linejoin: round; }
+  .lab-chart .dot { fill: #0000cc; }
+  .lab-pairnote { margin: -4px 0 8px; color: #333; font-size: 9px; }
+  .lab-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; padding-top: 6px; border-top: 1px solid #808080; color: #444; font-family: Arial, "Liberation Sans", sans-serif; font-size: 8px; line-height: 1.4; }
+  .lab-badge { display: inline-block; padding: 1px 4px; background: #fff; border: 1px solid #000; color: #000080; font: 700 7px Arial, sans-serif; }
+
+  /* ============================================================
+     Mock B — Lab intranet, c. 2003
+     ============================================================ */
+  .mock-portal {
+    position: relative;
+    margin: 10px;
+    padding: 9px;
+    background: #d4d0c8;
+    border: 2px solid;
+    border-color: #ffffff #4a4a46 #4a4a46 #ffffff;
+    color: #000;
+    font-family: Verdana, Tahoma, "DejaVu Sans", sans-serif;
+    font-size: 8.5px;
+    line-height: 1.35;
+  }
+  .portal-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 9px; background: linear-gradient(180deg, #5b8bbf 0%, #2c5483 48%, #1a3b61 100%); border: 1px solid #0d2845; border-top-color: #96b7da; border-left-color: #96b7da; color: #fff; }
+  .portal-brand { min-width: 0; font-family: Verdana, Tahoma, sans-serif; font-size: 15px; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; }
+  .portal-brand small { display: block; margin-top: 2px; color: #c9ddf5; font-size: 7.5px; font-weight: 400; letter-spacing: 0; }
+  .portal-button { flex: none; display: inline-block; padding: 3px 8px; background: #d4d0c8; border: 2px solid; border-color: #ffffff #404040 #404040 #ffffff; color: #000; font: 700 8.5px Tahoma, Verdana, sans-serif; text-decoration: none; white-space: nowrap; }
+  .portal-tabs { display: flex; flex-wrap: wrap; gap: 2px; padding: 6px 3px 0; background: #d4d0c8; }
+  .portal-tab { padding: 3px 7px 4px; background: #e8e4dc; border: 2px solid; border-color: #ffffff #5c5c57 #5c5c57 #ffffff; color: #003c73; font-size: 8px; font-weight: 700; }
+  .portal-tab.active { background: #fff; border-bottom-color: #fff; color: #000; }
+  .portal-body { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 7px; padding: 8px 2px 2px; }
+  .portal-box { margin: 0 0 6px; background: #fff; border: 1px solid #808080; border-top-color: #404040; border-left-color: #404040; }
+  .portal-boxhead { padding: 2px 5px; background: #003c73; color: #fff; font-size: 7.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+  .portal-boxbody { padding: 5px; }
+  .portal-label { display: block; margin: 0 0 2px; color: #222; font-size: 7.5px; }
+  .portal-input { width: 100%; margin: 0 0 4px; padding: 2px 3px; background: #fff; border: 2px solid; border-color: #404040 #fff #fff #404040; color: #000; font: 9px "Courier New", "Liberation Mono", monospace; }
+  .portal-list { margin: 0; padding: 0; list-style: none; }
+  .portal-list li { margin: 2px 0; white-space: nowrap; }
+  .portal-list a { color: #003c99; text-decoration: underline; }
+  .portal-led { display: inline-block; width: 6px; height: 6px; margin-right: 4px; background: #008000; border: 1px solid #004400; vertical-align: middle; }
+  .portal-status { margin: 0; padding: 0; list-style: none; font-size: 7.5px; }
+  .portal-status li { margin: 2px 0; white-space: nowrap; }
+  .portal-main { min-width: 0; }
+  .portal-crumbs { margin: 0 0 4px; color: #333; font-size: 8px; }
+  .portal-panel { padding: 8px; background: #fff; border: 2px solid; border-color: #808080 #fff #fff #808080; }
+  .portal-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin: 0 0 5px; padding-bottom: 4px; border-bottom: 1px solid #a0a0a0; }
+  .portal-heading h2 { margin: 0; color: #003366; font-family: Verdana, Tahoma, sans-serif; font-size: 12px; line-height: 1.15; }
+  .portal-heading .status { flex: none; color: #006600; font: 700 8px Verdana, sans-serif; white-space: nowrap; }
+  .portal-meta { margin-top: 2px; color: #444; font-size: 7.5px; }
+  .portal-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 6px 0 7px; }
+  .portal-stat { padding: 4px 5px; background: #eef3f9; border: 1px solid #99b3cc; }
+  .portal-stat span { display: block; color: #003366; font-size: 6.5px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .portal-stat b { display: block; margin-top: 2px; font: 700 13px "Courier New", "Liberation Mono", monospace; white-space: nowrap; }
+  .portal-progress { height: 14px; margin: 4px 0 8px; padding: 1px; background: #fff; border: 1px solid #666; }
+  .portal-progress div { height: 100%; color: #fff; background: linear-gradient(180deg, #7db6e8 0%, #2d6ba3 100%); font-size: 7px; font-weight: 700; line-height: 12px; text-align: center; }
+  .portal-table { width: 100%; margin: 3px 0 6px; border-collapse: collapse; font-size: 8px; }
+  .portal-table th { padding: 3px 4px; background: #003366; border: 1px solid #fff; color: #fff; font: 700 7px Verdana, sans-serif; text-align: left; white-space: nowrap; }
+  .portal-table td { padding: 3px 4px; background: #fff; border: 1px solid #b5c7da; vertical-align: top; }
+  .portal-table tr:nth-child(even) td { background: #f0f5fb; }
+  .portal-table td.num { font-family: "Courier New", "Liberation Mono", monospace; white-space: nowrap; }
+  .portal-toolbar { display: flex; flex-wrap: wrap; gap: 4px; margin: 5px 0 2px; }
+  .portal-foot { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 6px; padding-top: 5px; border-top: 1px solid #808080; color: #333; font-size: 7.5px; }
+
+  /* ============================================================
+     Mock C — GeoCities-style homepage, c. 1999
+     ============================================================ */
+  .mock-geo {
+    position: relative;
+    margin: 10px;
+    padding: 10px;
+    overflow: hidden;
+    background: #01030f;
+    border: 1px solid #000;
+    color: #fff;
+    font-family: Verdana, Tahoma, "DejaVu Sans", sans-serif;
+    font-size: 8.5px;
+    line-height: 1.35;
+  }
+  .mock-geo::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: #00020b;
+    background-image:
+      radial-gradient(1px 1px at 12px 18px, #fff 1px, transparent 1.7px),
+      radial-gradient(1px 1px at 54px 7px, #ffe88a 0.9px, transparent 1.5px),
+      radial-gradient(1px 1px at 78px 62px, #8be9ff 1px, transparent 1.7px),
+      radial-gradient(1px 1px at 117px 35px, #fff 0.8px, transparent 1.4px),
+      radial-gradient(1px 1px at 23px 82px, #ff9cf1 0.9px, transparent 1.5px),
+      radial-gradient(2px 2px at 94px 24px, #fff 0.5px, transparent 1.5px),
+      radial-gradient(1px 1px at 140px 78px, #fff 0.9px, transparent 1.5px);
+    background-size: 158px 112px;
+    opacity: 0.95;
+  }
+  .geo-frame { position: relative; padding: 8px; background: #00003c; border: 3px ridge #00e5ff; }
+  .geo-header { position: relative; padding: 1px 0 6px; text-align: center; border-bottom: 1px dashed #00d7ff; }
+  .geo-title { color: #ffff33; font-family: "Comic Neue", "Comic Sans MS", Verdana, sans-serif; font-size: 27px; font-weight: 700; line-height: 1; letter-spacing: 0.01em; text-shadow: 2px 2px 0 #ff0088; }
+  .geo-title small { display: block; margin-top: 4px; color: #66ffff; font-family: Verdana, sans-serif; font-size: 9px; font-weight: 400; line-height: 1.35; text-shadow: 1px 1px 0 #000; }
+  .geo-new { position: absolute; top: 1px; right: 2px; color: #ffff00; font-family: "Comic Neue", Verdana, sans-serif; font-size: 10px; font-weight: 700; text-shadow: 1px 1px 0 #ff0000; transform: rotate(8deg); }
+  .geo-ticker { margin: 6px 0; padding: 3px 5px; overflow: hidden; background: #000; border: 1px solid #808080; color: #ffff66; font-family: "Comic Neue", Verdana, sans-serif; font-size: 8.5px; font-weight: 700; line-height: 1.35; white-space: nowrap; }
+  .geo-cols { width: 100%; border-collapse: collapse; }
+  .geo-side { width: 92px; padding: 0 6px 0 0; border-right: 1px dashed #4a6cb0; vertical-align: top; }
+  .geo-main { min-width: 0; padding-left: 7px; vertical-align: top; }
+  .geo-sidehead { margin: 7px 0 3px; color: #ff99ff; font-size: 7.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+  .geo-sidehead:first-child { margin-top: 0; }
+  .geo-nav { margin: 0; padding: 0; list-style: none; }
+  .geo-nav li { margin: 2px 0; }
+  .geo-nav a { color: #66ffff; font-weight: 700; text-decoration: underline; }
+  .geo-nav .hot { color: #ffff33; font-family: "Comic Neue", Verdana, sans-serif; font-size: 8px; }
+  .geo-art { margin: 4px auto 3px; text-align: center; }
+  .geo-art svg { display: inline-block; width: 114px; height: 66px; background: #000; border: 1px solid #4b4b4b; image-rendering: pixelated; }
+  .geo-artcaption { color: #66ffff; font-family: "Comic Neue", Verdana, sans-serif; font-size: 8px; }
+  .geo-construction { margin: 8px 0 0; padding: 2px; background: repeating-linear-gradient(45deg, #ffcc00 0 5px, #000 5px 10px); }
+  .geo-construction span { display: block; padding: 2px 3px; background: #ffcc00; color: #000; font: 700 7.5px Verdana, sans-serif; text-align: center; line-height: 1.25; }
+  .geo-h { margin: 6px 0 3px; color: #ffff66; font-family: "Comic Neue", "Comic Sans MS", Verdana, sans-serif; font-size: 13px; font-weight: 700; line-height: 1.15; text-shadow: 1px 1px 0 #ff0099; }
+  .geo-main p { margin: 3px 0; }
+  .geo-hr { margin: 6px 0; border: 0; border-top: 1px solid #4a4a9a; }
+  .geo-link { color: #66ffff; text-decoration: underline; }
+  .geo-box { margin: 4px 0; padding: 4px 5px; background: #00005c; border: 1px solid #00d7ff; }
+  .geo-box p { margin: 2px 0; }
+  .geo-table { width: 100%; margin: 4px 0; border-collapse: separate; border-spacing: 1px; background: #22228c; font-size: 8px; }
+  .geo-table th { padding: 2px 3px; background: #191970; border: 1px solid #000060; color: #ffff33; font-family: "Comic Neue", Verdana, sans-serif; font-size: 8.5px; font-weight: 700; text-align: left; }
+  .geo-table td { padding: 2px 3px; background: #00004a; border: 1px solid #000060; vertical-align: top; }
+  .geo-table td.k { width: 43%; color: #ffb3ff; }
+  .geo-table td.v { color: #fff; font-family: "Courier New", "Liberation Mono", monospace; }
+  .geo-table .hl { color: #ffff33; font-weight: 700; }
+  .geo-warn { margin: 2px 0 0; color: #ffcc66; font-size: 8px; font-style: italic; }
+  .geo-chart { margin: 4px 0; padding: 4px; background: #fff; border: 1px solid #808080; color: #000; }
+  .geo-chartcap { margin-bottom: 2px; font: 700 7.5px Verdana, sans-serif; text-align: center; }
+  .geo-chartsvg { display: block; width: 100%; height: auto; }
+  .geo-chartsvg text { fill: #000; font-family: Arial, sans-serif; font-size: 7px; }
+  .geo-chartsvg .axis { stroke: #000; stroke-width: 0.8; fill: none; }
+  .geo-chartsvg .grid { stroke: #bbb; stroke-width: 0.5; stroke-dasharray: 2 2; }
+  .geo-chartsvg .trace { fill: none; stroke: #cc0066; stroke-width: 1.2; stroke-linejoin: round; }
+  .geo-chartsvg .dot { fill: #cc0066; }
+  .geo-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 7px 0 5px; }
+  .geo-badge { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 88px; height: 31px; border: 1px solid #fff; font: 700 6.5px Verdana, sans-serif; line-height: 1.15; text-align: center; }
+  .geo-badge b { display: block; font-size: 8px; }
+  .geo-badge.netscape { border-color: #00ff00; background: #000; color: #00ff00; }
+  .geo-badge.gromacs { border-color: #7df9ff; background: #171b6a; color: #7df9ff; }
+  .geo-badge.notepad { border-color: #000; background: #c0c0c0; color: #000080; }
+  .geo-badge.y2k { border-color: #fff; background: #e600e6; color: #ffff00; }
+  .geo-counter { display: flex; justify-content: center; align-items: center; gap: 5px; margin: 5px 0 3px; color: #fff; font-size: 7.5px; }
+  .geo-digits { padding: 0 5px; background: #000; border: 2px inset #888; color: #00ff33; font: 18px/1 "VT323", "Courier New", monospace; letter-spacing: 2px; }
+  .geo-footer { margin-top: 5px; padding-top: 4px; border-top: 1px solid #4a4a9a; color: #ccc; font-size: 7px; line-height: 1.45; text-align: center; }
+  .geo-footer a { color: #66ffff; }
+
+  @media (max-width: 1200px) {
+    .drafts { grid-template-columns: 1fr; }
+    .draft { max-width: 720px; margin: 0 auto; }
+  }
+</style>
+</head>
+<body>
+<div class="board">
+  <header class="board-head">
+    <div>
+      <h1>Old-web drafts for Complex MD</h1>
+      <p>Three looks from roughly 1999&ndash;2003, when a lab site was just a page someone typed by hand. All the numbers are from the same 1AFO smoke run. These are static mockups; links and forms are dead, and nothing in the live dashboard has changed.</p>
+    </div>
+    <span class="stamp">DRAFTS · 18 DEC 2026</span>
+  </header>
+
+  <main class="drafts">
+    <!-- ============================================================ -->
+    <!-- DRAFT 1                                                      -->
+    <!-- ============================================================ -->
+    <article class="draft">
+      <div class="draft-bar">DRAFT 1<span>Lab homepage · c. 2001</span></div>
+      <div class="mock-lab">
+        <div class="lab-top">
+          <svg class="lab-icon" viewBox="0 0 40 40" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="0" y="0" width="40" height="40" fill="#fff" stroke="#808080"/>
+            <rect x="2" y="13" width="36" height="3" fill="#c59a55"/>
+            <rect x="2" y="24" width="36" height="3" fill="#c59a55"/>
+            <rect x="8" y="5" width="7" height="30" fill="#3b6da5"/>
+            <rect x="25" y="5" width="7" height="30" fill="#3b6da5"/>
+            <rect x="12" y="17" width="14" height="3" fill="#d4d4d4"/>
+            <rect x="8" y="31" width="7" height="4" fill="#284d79"/>
+            <rect x="25" y="31" width="7" height="4" fill="#284d79"/>
+          </svg>
+          <div class="lab-title">
+            <h1>Complex MD</h1>
+            <div class="tagline">Coarse-grained stability of predicted membrane-protein complexes</div>
+          </div>
+          <div class="lab-server">local research server<br>18 Dec 2026, 14:20 HKT</div>
+        </div>
+        <hr class="lab-rule">
+        <table class="lab-cols">
+          <tr>
+            <td class="lab-side">
+              <div class="lab-sidehead">Navigation</div>
+              <ul class="lab-nav">
+                <li><a href="#">Run list</a></li>
+                <li><a href="#">New run</a></li>
+                <li><a href="#">Methods</a></li>
+                <li><a href="#">About this server</a></li>
+              </ul>
+              <div class="lab-sidehead">Look up a run</div>
+              <form class="lab-form">
+                <input type="text" value="634e29c0c1e4" aria-label="Run ID">
+                <input type="submit" value="Go">
+              </form>
+              <div class="lab-sidehead">Server</div>
+              <p class="lab-small">
+                GROMACS 2026.3<br>
+                martinize2 0.15.0<br>
+                insane 1.2.0<br>
+                <span style="color:#006600;">status: OK</span>
+              </p>
+            </td>
+            <td class="lab-main">
+              <div class="lab-crumb"><a href="#">Complex MD</a> &gt; <a href="#">Runs</a> &gt; 634e29c0c1e4</div>
+              <h2 class="lab-h2">Glycophorin A dimer</h2>
+              <div class="lab-runline">Run 634e29c0c1e4 &middot; 0.1 ns production &middot; completed 18 Dec 2026</div>
+              <div class="lab-warn"><i>Stability signals from one coarse-grained trajectory, not a binding measurement.</i></div>
+
+              <h3 class="lab-h3">Run summary</h3>
+              <table class="lab-table">
+                <tr>
+                  <th>Predicted interfaces</th>
+                  <th>Mean retention</th>
+                  <th>Hotspot residues</th>
+                  <th>Strongest pair (kJ/mol)</th>
+                </tr>
+                <tr>
+                  <td class="num">1</td>
+                  <td class="num">92%</td>
+                  <td class="num">21</td>
+                  <td class="num">A&ndash;B &minus;158.2 &plusmn; 6.7</td>
+                </tr>
+              </table>
+
+              <h3 class="lab-h3">Pipeline stages</h3>
+              <table class="lab-stages">
+                <tr>
+                  <td>&#10003; Build CG</td>
+                  <td>&#10003; Membrane</td>
+                  <td>&#10003; Minimise</td>
+                  <td>&#10003; Equilibrate</td>
+                  <td>&#10003; Production</td>
+                  <td>&#10003; Analyse</td>
+                </tr>
+              </table>
+
+              <h3 class="lab-h3">Chain pair A&ndash;B</h3>
+              <table class="lab-table">
+                <tr>
+                  <th>Chain pair</th>
+                  <th>Predicted contacts</th>
+                  <th>Mean retention</th>
+                  <th>Stability</th>
+                  <th>Interaction energy (kJ/mol)</th>
+                </tr>
+                <tr>
+                  <td><b>A&ndash;B</b></td>
+                  <td class="num">21</td>
+                  <td class="num">92%</td>
+                  <td>retained</td>
+                  <td class="num">&minus;158.19 &plusmn; 6.67</td>
+                </tr>
+              </table>
+              <p class="lab-pairnote">Final retention 86% &middot; LJ &minus;162.9 &middot; Coulomb +4.7 kJ/mol</p>
+
+              <div class="lab-figure">
+                <div class="lab-figcap"><b>Figure 1.</b> Predicted contact retention over the 0.1 ns production run.</div>
+                <svg class="lab-chart" viewBox="0 0 340 92" role="img" aria-label="Line chart of predicted contact retention over 0.1 nanoseconds">
+                  <line class="grid" x1="34" y1="8" x2="336" y2="8"/>
+                  <line class="grid" x1="34" y1="35.2" x2="336" y2="35.2"/>
+                  <line class="grid" x1="34" y1="62.4" x2="336" y2="62.4"/>
+                  <line class="axis" x1="34" y1="8" x2="34" y2="76"/>
+                  <line class="axis" x1="34" y1="76" x2="336" y2="76"/>
+                  <text x="30" y="10" text-anchor="end">1.0</text>
+                  <text x="30" y="37.2" text-anchor="end">0.9</text>
+                  <text x="30" y="64.4" text-anchor="end">0.8</text>
+                  <text x="34" y="86">0</text>
+                  <text x="185" y="86" text-anchor="middle">0.05</text>
+                  <text x="336" y="86" text-anchor="end">0.1 ns</text>
+                  <polyline class="trace" points="34,21.1 64,21.1 94,8 124,33.8 154,8 184,21.1 214,33.8 244,33.8 274,46.9 304,59.8 334,46.9"/>
+                  <circle class="dot" cx="34" cy="21.1" r="1.5"/>
+                  <circle class="dot" cx="64" cy="21.1" r="1.5"/>
+                  <circle class="dot" cx="94" cy="8" r="1.5"/>
+                  <circle class="dot" cx="124" cy="33.8" r="1.5"/>
+                  <circle class="dot" cx="154" cy="8" r="1.5"/>
+                  <circle class="dot" cx="184" cy="21.1" r="1.5"/>
+                  <circle class="dot" cx="214" cy="33.8" r="1.5"/>
+                  <circle class="dot" cx="244" cy="33.8" r="1.5"/>
+                  <circle class="dot" cx="274" cy="46.9" r="1.5"/>
+                  <circle class="dot" cx="304" cy="59.8" r="1.5"/>
+                  <circle class="dot" cx="334" cy="46.9" r="1.5"/>
+                </svg>
+              </div>
+
+              <h3 class="lab-h3">Candidate key residues</h3>
+              <table class="lab-table">
+                <tr>
+                  <th>Residue</th>
+                  <th>Partner chain</th>
+                  <th>Contact freq.</th>
+                  <th>Score</th>
+                </tr>
+                <tr><td>B:80 VAL</td><td>A</td><td class="num">100%</td><td class="num">4.00</td></tr>
+                <tr><td>A:80 VAL</td><td>B</td><td class="num">100%</td><td class="num">3.82</td></tr>
+                <tr><td>A:76 ILE</td><td>B</td><td class="num">100%</td><td class="num">3.27</td></tr>
+                <tr><td>B:83 GLY</td><td>A</td><td class="num">100%</td><td class="num">3.27</td></tr>
+                <tr><td>A:83 GLY</td><td>B</td><td class="num">100%</td><td class="num">3.18</td></tr>
+              </table>
+
+              <div class="lab-footer">
+                <span>Last updated 18 December 2026 &middot; Best viewed at 1024 &times; 768</span>
+                <span class="lab-badge">Valid HTML 4.01</span>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <div class="notes">
+        <p><strong>Times New Roman, blue underlined links, gray table headers, a left nav column.</strong> This is the kind of page a structural biology group might have hand-coded around 2001. The data is the design.</p>
+        <ul class="fit">
+          <li><strong>Good for:</strong> daily work. It reads like a paper or a database record and gets out of the way.</li>
+          <li><strong>Watch out:</strong> plain can tip into unfinished. If used for real, bump body copy and table text a couple of sizes.</li>
+        </ul>
+        <div class="meta">Times New Roman &middot; Arial &middot; Courier New<br>white / black / link blue / gray table borders</div>
+      </div>
+    </article>
+
+    <!-- ============================================================ -->
+    <!-- DRAFT 2                                                      -->
+    <!-- ============================================================ -->
+    <article class="draft">
+      <div class="draft-bar">DRAFT 2<span>Lab intranet · c. 2003</span></div>
+      <div class="mock-portal">
+        <div class="portal-top">
+          <div class="portal-brand">Complex MD<small>Protein Complex Stability Server &middot; local workspace</small></div>
+          <a class="portal-button" href="#">New run</a>
+        </div>
+        <div class="portal-tabs">
+          <span class="portal-tab active">Runs</span>
+          <span class="portal-tab">New run</span>
+          <span class="portal-tab">Methods</span>
+          <span class="portal-tab">Downloads</span>
+          <span class="portal-tab">Help</span>
+        </div>
+        <div class="portal-body">
+          <div class="portal-side">
+            <div class="portal-box">
+              <div class="portal-boxhead">Find a run</div>
+              <div class="portal-boxbody">
+                <span class="portal-label">Run ID</span>
+                <input class="portal-input" type="text" value="634e29c0c1e4" aria-label="Run ID">
+                <a class="portal-button" href="#" style="font-size:7.5px;padding:2px 6px;">Search</a>
+              </div>
+            </div>
+            <div class="portal-box">
+              <div class="portal-boxhead">Server status</div>
+              <div class="portal-boxbody">
+                <ul class="portal-status">
+                  <li><span class="portal-led"></span>GROMACS 2026.3</li>
+                  <li><span class="portal-led"></span>martinize2 0.15.0</li>
+                  <li><span class="portal-led"></span>insane 1.2.0</li>
+                  <li><span class="portal-led"></span>GPU 3 &middot; ready</li>
+                  <li><span class="portal-led"></span>worker &middot; idle</li>
+                </ul>
+              </div>
+            </div>
+            <div class="portal-box">
+              <div class="portal-boxhead">Quick links</div>
+              <div class="portal-boxbody">
+                <ul class="portal-list">
+                  <li><a href="#">Run list</a></li>
+                  <li><a href="#">Methods</a></li>
+                  <li><a href="#">Server notes</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="portal-main">
+            <div class="portal-crumbs">Runs &gt; 634e29c0c1e4</div>
+            <div class="portal-panel">
+              <div class="portal-heading">
+                <div>
+                  <h2>Glycophorin A dimer</h2>
+                  <div class="portal-meta">Run 634e29c0c1e4 &middot; POPC &middot; 0.1 ns smoke</div>
+                </div>
+                <span class="status">Completed</span>
+              </div>
+              <div class="portal-summary">
+                <div class="portal-stat"><span>Interfaces</span><b>1</b></div>
+                <div class="portal-stat"><span>Retention</span><b>92%</b></div>
+                <div class="portal-stat"><span>Hotspots</span><b>21</b></div>
+                <div class="portal-stat"><span>Strongest pair</span><b>&minus;158.2</b></div>
+              </div>
+              <div class="portal-progress"><div>6 of 6 stages complete</div></div>
+              <div class="portal-toolbar">
+                <a class="portal-button" href="#">Open run</a>
+                <a class="portal-button" href="#">Summary JSON</a>
+                <a class="portal-button" href="#">Interfaces CSV</a>
+                <a class="portal-button" href="#">Refresh</a>
+              </div>
+              <table class="portal-table">
+                <tr>
+                  <th>Chain pair</th>
+                  <th>Predicted contacts</th>
+                  <th>Mean retention</th>
+                  <th>Stability</th>
+                  <th>Interaction energy (kJ/mol)</th>
+                </tr>
+                <tr>
+                  <td><b>A&ndash;B</b></td>
+                  <td class="num">21</td>
+                  <td class="num">92%</td>
+                  <td>retained</td>
+                  <td class="num">&minus;158.19 &plusmn; 6.67</td>
+                </tr>
+              </table>
+              <div class="portal-meta" style="margin:-3px 0 6px;">Final retention 86% &middot; LJ &minus;162.9 &middot; Coulomb +4.7 kJ/mol</div>
+              <table class="portal-table">
+                <tr>
+                  <th>Residue</th>
+                  <th>Partner chain</th>
+                  <th>Contact frequency</th>
+                  <th>Candidate score</th>
+                </tr>
+                <tr><td>B:80 VAL</td><td>A</td><td class="num">100%</td><td class="num">4.00</td></tr>
+                <tr><td>A:80 VAL</td><td>B</td><td class="num">100%</td><td class="num">3.82</td></tr>
+                <tr><td>A:76 ILE</td><td>B</td><td class="num">100%</td><td class="num">3.27</td></tr>
+                <tr><td>B:83 GLY</td><td>A</td><td class="num">100%</td><td class="num">3.27</td></tr>
+              </table>
+              <div class="portal-foot">
+                <span>Stability signals, not a binding measurement.</span>
+                <span>Server v1.0 &middot; Last updated 18-Dec-2026 14:20</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="notes">
+        <p><strong>Beveled gray buttons, Verdana, blue title bars, tabs, and a sunken search box.</strong> Look at old university intranets, ISP control panels, or an NCBI page from 2003. It is a database you log into with a shared group account.</p>
+        <ul class="fit">
+          <li><strong>Good for:</strong> a dense tool. The tabs and status lights carry useful structure without a marketing voice.</li>
+          <li><strong>Watch out:</strong> bevels multiply fast. Keep the chrome around the edges and let tables stay flat.</li>
+        </ul>
+        <div class="meta">Verdana &middot; Tahoma &middot; Courier New<br>#d4d0c8 gray / #003366 navy / 2px bevels</div>
+      </div>
+    </article>
+
+    <!-- ============================================================ -->
+    <!-- DRAFT 3                                                      -->
+    <!-- ============================================================ -->
+    <article class="draft">
+      <div class="draft-bar">DRAFT 3<span>GeoCities homepage · c. 1999</span></div>
+      <div class="mock-geo">
+        <div class="geo-frame">
+          <div class="geo-header">
+            <span class="geo-new">NEW!</span>
+            <div class="geo-title">~*~ Complex MD ~*~<small>My home page for membrane protein complex simulations</small></div>
+          </div>
+          <div class="geo-ticker">&#9733; NEW!! 0.1 ns smoke run for glycophorin A finished &mdash; 92% mean contact retention &mdash; check it out!! &#9733;</div>
+          <table class="geo-cols">
+            <tr>
+              <td class="geo-side">
+                <div class="geo-sidehead">Navigate</div>
+                <ul class="geo-nav">
+                  <li><a href="#">Home</a></li>
+                  <li><a href="#">My Results</a> <span class="hot">NEW!</span></li>
+                  <li><a href="#">The Lab</a></li>
+                  <li><a href="#">Methods</a></li>
+                  <li><a href="#">Links</a></li>
+                  <li><a href="#">Guestbook</a></li>
+                </ul>
+                <div class="geo-sidehead">My SIM</div>
+                <div class="geo-art">
+                  <svg viewBox="0 0 114 66" shape-rendering="crispEdges" role="img" aria-label="Pixel-art two-chain protein complex with chain A in cyan and chain B in pink">
+                    <rect width="114" height="66" fill="#000"/>
+                    <!-- chain A -->
+                    <g fill="#35e7ff">
+                      <rect x="12" y="8" width="8" height="8"/><rect x="20" y="8" width="8" height="8"/>
+                      <rect x="12" y="16" width="8" height="8"/><rect x="20" y="16" width="8" height="8"/>
+                      <rect x="20" y="24" width="8" height="8"/><rect x="28" y="24" width="8" height="8"/>
+                      <rect x="12" y="32" width="8" height="8"/><rect x="20" y="32" width="8" height="8"/>
+                      <rect x="20" y="40" width="8" height="8"/><rect x="28" y="40" width="8" height="8"/>
+                      <rect x="12" y="48" width="8" height="8"/><rect x="20" y="48" width="8" height="8"/>
+                    </g>
+                    <!-- chain B -->
+                    <g fill="#ff4fd8">
+                      <rect x="78" y="8" width="8" height="8"/><rect x="86" y="8" width="8" height="8"/>
+                      <rect x="86" y="16" width="8" height="8"/><rect x="94" y="16" width="8" height="8"/>
+                      <rect x="78" y="24" width="8" height="8"/><rect x="86" y="24" width="8" height="8"/>
+                      <rect x="86" y="32" width="8" height="8"/><rect x="94" y="32" width="8" height="8"/>
+                      <rect x="78" y="40" width="8" height="8"/><rect x="86" y="40" width="8" height="8"/>
+                      <rect x="86" y="48" width="8" height="8"/><rect x="94" y="48" width="8" height="8"/>
+                    </g>
+                    <!-- contacts -->
+                    <g fill="#ffff33">
+                      <rect x="44" y="16" width="8" height="8"/><rect x="52" y="16" width="8" height="8"/><rect x="60" y="16" width="8" height="8"/>
+                      <rect x="44" y="32" width="8" height="8"/><rect x="60" y="32" width="8" height="8"/>
+                      <rect x="52" y="40" width="8" height="8"/>
+                    </g>
+                  </svg>
+                  <div class="geo-artcaption">Chain A &rarr; &larr; Chain B</div>
+                  <div class="geo-artcaption" style="color:#ffccff;">yellow = contact</div>
+                </div>
+                <div class="geo-construction"><span>UNDER<br>CONSTRUCTION</span></div>
+              </td>
+              <td class="geo-main">
+                <h3 class="geo-h">Welcome to my page!!!</h3>
+                <p>This is where I keep my coarse-grained MD results for membrane protein complexes. Below is my latest run. Don't forget to <a class="geo-link" href="#">sign my guestbook</a>!</p>
+                <hr class="geo-hr">
+                <h3 class="geo-h">My Latest Run</h3>
+                <table class="geo-table">
+                  <tr><td class="k">Run</td><td class="v">634e29c0c1e4</td></tr>
+                  <tr><td class="k">Complex</td><td class="v">Glycophorin A dimer</td></tr>
+                  <tr><td class="k">Method</td><td class="v">Martini 3 / GROMACS</td></tr>
+                  <tr><td class="k">Status</td><td class="v"><span class="hl">Completed (6/6)</span></td></tr>
+                  <tr><td class="k">Predicted interfaces</td><td class="v"><span class="hl">1</span></td></tr>
+                  <tr><td class="k">Mean contact retention</td><td class="v"><span class="hl">92%</span></td></tr>
+                  <tr><td class="k">Candidate hotspots</td><td class="v">21</td></tr>
+                  <tr><td class="k">Strongest pair</td><td class="v">A&ndash;B: &minus;158.2 &plusmn; 6.7 kJ/mol</td></tr>
+                </table>
+                <p class="geo-warn">It's only a 0.1 ns smoke run, so don't go crazy! Stability, not binding!!</p>
+                <div class="geo-chart">
+                  <div class="geo-chartcap">My contact-retention chart (0.1 ns)</div>
+                  <svg class="geo-chartsvg" viewBox="0 0 300 82" role="img" aria-label="Line chart of predicted contact retention over time">
+                    <line class="grid" x1="26" y1="6" x2="292" y2="6"/>
+                    <line class="grid" x1="26" y1="28" x2="292" y2="28"/>
+                    <line class="grid" x1="26" y1="50" x2="292" y2="50"/>
+                    <line class="axis" x1="26" y1="6" x2="26" y2="62"/>
+                    <line class="axis" x1="26" y1="62" x2="292" y2="62"/>
+                    <text x="23" y="8" text-anchor="end">1.0</text>
+                    <text x="23" y="30" text-anchor="end">0.9</text>
+                    <text x="23" y="52" text-anchor="end">0.8</text>
+                    <text x="26" y="74">0</text>
+                    <text x="159" y="74" text-anchor="middle">0.05</text>
+                    <text x="292" y="74" text-anchor="end">0.1 ns</text>
+                    <polyline class="trace" points="26,15 52,15 79,6 106,23 132,6 159,15 186,23 212,23 239,33 266,44 292,33"/>
+                    <circle class="dot" cx="26" cy="15" r="1.5"/>
+                    <circle class="dot" cx="52" cy="15" r="1.5"/>
+                    <circle class="dot" cx="79" cy="6" r="1.5"/>
+                    <circle class="dot" cx="106" cy="23" r="1.5"/>
+                    <circle class="dot" cx="132" cy="6" r="1.5"/>
+                    <circle class="dot" cx="159" cy="15" r="1.5"/>
+                    <circle class="dot" cx="186" cy="23" r="1.5"/>
+                    <circle class="dot" cx="212" cy="23" r="1.5"/>
+                    <circle class="dot" cx="239" cy="33" r="1.5"/>
+                    <circle class="dot" cx="266" cy="44" r="1.5"/>
+                    <circle class="dot" cx="292" cy="33" r="1.5"/>
+                  </svg>
+                </div>
+                <div class="geo-badges">
+                  <span class="geo-badge netscape"><b>NETSCAPE NOW!</b>best viewed with</span>
+                  <span class="geo-badge gromacs"><b>GROMACS</b>powered by</span>
+                  <span class="geo-badge notepad"><b>NOTEPAD</b>made with</span>
+                  <span class="geo-badge y2k"><b>Y2K</b>ready!</span>
+                </div>
+                <div class="geo-counter">
+                  You are visitor number
+                  <span class="geo-digits">000421</span>
+                </div>
+                <div class="geo-footer">
+                  This page is maintained by the Complex MD webmaster &middot; last updated 12/18/2026<br>
+                  Best viewed at 800 &times; 600 &middot; <a href="#">Email me</a> &middot; <a href="#">Sign my guestbook</a>
+                </div>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+      <div class="notes">
+        <p><strong>A tiled starfield, a beveled frame, a visitor counter, 88&times;31 badges, and a Comic-Sans-ish title.</strong> This is the personal-homepage wing of the old web, where the person behind the tool was visible on the page.</p>
+        <ul class="fit">
+          <li><strong>Good for:</strong> personality, and for remembering that a research tool can be a place rather than a product.</li>
+          <li><strong>Watch out:</strong> neon on black wears thin. If it ships, make the jokes optional and give the tables a calmer background.</li>
+        </ul>
+        <div class="meta">Comic Neue &middot; Verdana &middot; Courier New &middot; VT323<br>starfield / cyan / magenta / yellow / black</div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="board-foot">
+    <div><strong>Honest summary:</strong> Draft 1 is the one I would actually use for daily work. Draft 2 is the old institutional dashboard. Draft 3 is the one with a pulse.</div>
+    <div class="fine">Static mockups &middot; links and forms are dead &middot; numbers from run 634e29c0c1e4</div>
+  </footer>
+</div>
+</body>
+</html>
